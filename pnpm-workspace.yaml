@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+allowBuilds:
+  core-js-pure: true
+  esbuild: true
+  msw: true
+  sharp: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - "@fukke0906/definefn@0.1.0"
+  - lucide-react@1.37.0

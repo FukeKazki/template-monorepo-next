@@ -1,0 +1,14 @@
+name: template-monorepo-next
+version: 1.0.0
+description: APM project for template-monorepo-next
+author: FukeKazki
+targets:
+  - claude
+dependencies:
+  apm:
+    - vercel-labs/agent-skills/skills/react-best-practices
+  mcp:
+    - "@playwright/mcp@latest"
+    - microsoft/playwright-mcp
+includes: auto
+scripts: {}
