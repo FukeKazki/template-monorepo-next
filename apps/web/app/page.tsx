@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Button } from "@/ui/button";
 
 export default function Home() {
@@ -6,6 +8,9 @@ export default function Home() {
       <div className="flex flex-col items-center justify-center gap-4">
         <h1 className="text-2xl font-bold">Hello World</h1>
         <Button size="sm">Button</Button>
+        <Link href="/posts" className="underline">
+          記事一覧へ
+        </Link>
       </div>
     </div>
   );

@@ -26,18 +26,29 @@ CI（[ci.yml](.github/workflows/ci.yml)）は `lint` → `format:check` → `typ
 
 ## アーキテクチャ
 
-pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*`（[pnpm-workspace.yaml](pnpm-workspace.yaml)）で、現状 `apps/web` のみ存在する単一アプリ構成。
+pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` と `packages/*`（[pnpm-workspace.yaml](pnpm-workspace.yaml)）。アプリは `apps/web`、DBスキーマは `packages/schema`（`@repo/schema`）に置く。
 
 ### apps/web の構造
 
 - [Next.js](https://nextjs.org/) の App Router（`app/` ディレクトリ）構成。`src/` は存在せず、ルーティング・コンポーネント・ユーティリティはすべて `app/` 配下に置く。
 - `app/layout.tsx` / `app/page.tsx` — ルートレイアウトとトップページ。ルーティングはNext.jsのファイルベース規約（`app/**/page.tsx`）に従う。`typedRoutes: true`（[next.config.mjs](apps/web/next.config.mjs)）により型安全なルートリンクが有効。
 - `app/ui/` — shadcn/ui 由来の再利用可能UIプリミティブ（例: `ui/button.tsx`）。shadcn CLIで追加されるコンポーネントの置き場所（[components.json](apps/web/components.json) の `aliases.ui` 参照）。内部は [Base UI](https://base-ui.com/)（`@base-ui/react`）をプリミティブとして利用。
+- `app/features/<feature名>/` — feature単位のディレクトリ規約。サーバー専用の取得関数（例: `list-posts.ts`）、`"use client"` の表示コンポーネント（`*-columns.tsx` / `*-table.tsx`）、DBアクセスを行うasync Server Component（`*-list.tsx`）、Story（`*.stories.tsx`）、テスト（`*.spec.tsx`）を同じディレクトリに同居させる（`app/features/post/` 参照）。`cacheComponents: true`（[next.config.mjs](apps/web/next.config.mjs)）下では、DBアクセスを含むServer Componentの先頭で `await connection()`（`next/server`）を呼んで動的レンダリングに倒し、呼び出し側で `<Suspense>` に包むこと。これを怠るとDB接続の無い環境（CIなど）での `next build` が失敗する。
 - `app/lib/utils.ts` — `cn()`（`clsx` + `tailwind-merge`）などの共通ユーティリティ。
 - `app/globals.css` — Tailwind CSS v4のエントリーポイントとCSS変数ベースのテーマ定義（`app/layout.tsx` からimport）。
 - `app/test/setup.ts` — Vitestの `unit` プロジェクト向けグローバルセットアップ（Testing Libraryの `cleanup`）。
 - `env.ts` — `@t3-oss/env-nextjs` + valibot によるサーバー/クライアント環境変数の定義・検証。
 - パスエイリアス `@/*` は `app/*` を指す（[tsconfig.json](apps/web/tsconfig.json) で定義）。
+
+### packages/schema の構造
+
+- [Prisma](https://www.prisma.io/) v7（Driver Adapters必須）によるスキーマ定義とマイグレーション管理。better-authなどの認証ライブラリは導入していない。
+- `prisma/schema.prisma` — モデル定義（generatorは `prisma-client`、出力先は `src/generated/prisma`）。
+- `prisma.config.ts` — `DIRECT_URL`（マイグレーション用の直接接続文字列）を読み込む設定。`dotenv/config` を明示importして `.env` を読み込む。
+- `src/client.ts` — `@prisma/adapter-pg` を使ったPrisma Clientのシングルトン（`DATABASE_URL` を使用）。
+- 接続先は [Supabase](https://supabase.com/) CLI のローカルPostgres（`supabase start` で起動、既定で `127.0.0.1:54322`）。Supabase CLI側のマイグレーション適用は [supabase/config.toml](supabase/config.toml) の `[db.migrations] enabled = false` で無効化しており、マイグレーションは必ずPrisma（`pnpm --filter @repo/schema migrate`）経由で行う。
+- `apps/web` は `@repo/schema` をworkspace依存として参照する（ビルド成果物を持たず `.ts` を直接公開するため、`apps/web/next.config.mjs` で `transpilePackages: ["@repo/schema"]` を設定している）。
+- サンプルデータ投入: `pnpm --filter @repo/schema seed`（`prisma/seed.ts` を `tsx` で実行。冪等にするため先に `deleteMany()` してから投入する）。`prisma.config.ts` の `migrations.seed` にも同じコマンドを設定しているため `prisma migrate reset` からも実行される。
 
 ### UIコンポーネントの追加
 
