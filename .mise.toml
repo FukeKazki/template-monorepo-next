@@ -1,2 +1,4 @@
 [tools]
 node = "24"
+
+"github:supabase/cli" = { version = "2.107.0", exe = "supabase" }
