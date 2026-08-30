@@ -1,11 +1,14 @@
 import { createEnv } from "@t3-oss/env-nextjs";
+import * as v from "valibot";
 
 export const env = createEnv({
   /*
    * サーバーサイドの環境変数です。クライアントでは使用できません。
    * クライアントでこれらの変数にアクセスすると例外がスローされます。
    */
-  server: {},
+  server: {
+    DATABASE_URL: v.string(),
+  },
   /*
    * クライアント（およびサーバー）で使用可能な環境変数です。
    *
@@ -20,6 +23,7 @@ export const env = createEnv({
    */
   runtimeEnv: {
     // server
+    DATABASE_URL: process.env.DATABASE_URL,
     // client
   },
 });
