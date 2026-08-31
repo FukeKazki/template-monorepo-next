@@ -3,6 +3,8 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 
+import { Providers } from "./features/auth/providers";
+
 const notoSansJp = Noto_Sans_JP({
   subsets: ["latin"],
   display: "swap",
@@ -23,7 +25,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body className={notoSansJp.variable}>{children}</body>
+      <body className={notoSansJp.variable}>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

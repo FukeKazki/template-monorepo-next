@@ -42,13 +42,22 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 
 ### packages/schema の構造
 
-- [Prisma](https://www.prisma.io/) v7（Driver Adapters必須）によるスキーマ定義とマイグレーション管理。better-authなどの認証ライブラリは導入していない。
-- `prisma/schema.prisma` — モデル定義（generatorは `prisma-client`、出力先は `src/generated/prisma`）。
+- [Prisma](https://www.prisma.io/) v7（Driver Adapters必須）によるスキーマ定義とマイグレーション管理。
+- `prisma/schema.prisma` — モデル定義（generatorは `prisma-client`、出力先は `src/generated/prisma`）。`User` / `Session` / `Account` / `Verification` は better-auth のコアスキーマ（後述）。
 - `prisma.config.ts` — `DIRECT_URL`（マイグレーション用の直接接続文字列）を読み込む設定。`dotenv/config` を明示importして `.env` を読み込む。
 - `src/client.ts` — `@prisma/adapter-pg` を使ったPrisma Clientのシングルトン（`DATABASE_URL` を使用）。
 - 接続先は [Supabase](https://supabase.com/) CLI のローカルPostgres（`supabase start` で起動、既定で `127.0.0.1:54322`）。Supabase CLI側のマイグレーション適用は [supabase/config.toml](supabase/config.toml) の `[db.migrations] enabled = false` で無効化しており、マイグレーションは必ずPrisma（`pnpm --filter @repo/schema migrate`）経由で行う。
 - `apps/web` は `@repo/schema` をworkspace依存として参照する（ビルド成果物を持たず `.ts` を直接公開するため、`apps/web/next.config.mjs` で `transpilePackages: ["@repo/schema"]` を設定している）。
 - サンプルデータ投入: `pnpm --filter @repo/schema seed`（`prisma/seed.ts` を `tsx` で実行。冪等にするため先に `deleteMany()` してから投入する）。`prisma.config.ts` の `migrations.seed` にも同じコマンドを設定しているため `prisma migrate reset` からも実行される。
+
+### 認証
+
+- サーバー側は [better-auth](https://better-auth.com/)（`apps/web/app/lib/auth.ts`）、UIは [Better Auth UI](https://better-auth-ui.com/) の shadcn レジストリ配布（`base-nova` スタイル）を使用。メール + パスワード認証のみ（`emailAndPassword.enabled: true`）、OAuthは未導入。
+- `apps/web/app/features/auth/` は shadcn CLI（`pnpm dlx shadcn@latest add @better-auth-ui/auth --cwd apps/web`）が生成したコピー。手で編集してよいが、再実行すると上書きされる（`-o` を付けない場合は差分確認のプロンプトが出る）。
+- [components.json](apps/web/components.json) の `registries` に `@better-auth-ui` を `https://better-auth-ui.com/r/base-nova/{name}.json` として明示している。スタイル無指定（`/r/{name}.json`）は `radix-nova` にリダイレクトされ、本リポジトリの `base-nova`（Base UI）と食い違ってしまうため。
+- APIルートは `apps/web/app/api/auth/[...all]/route.ts`（`toNextJsHandler`）、クライアントは `apps/web/app/lib/auth-client.ts`（`createAuthClient`）。認証ページは `apps/web/app/auth/[path]/page.tsx` で `viewPaths.auth` に列挙されたpathのみ許可し、それ以外は404にする。
+- better-authのPrismaスキーマ更新は手書きせず、CLIで再生成する: `pnpm dlx auth@latest generate --config apps/web/app/lib/auth.ts --output packages/schema/prisma/schema.prisma --adapter prisma --dialect postgresql -y`（ルートから実行。`apps/web/.env.local` の環境変数読み込みが必要なため `set -a && source apps/web/.env.local && set +a` を前置する）。その後 `pnpm --filter @repo/schema exec prisma format` → `prisma migrate dev` → `pnpm --filter @repo/schema generate` の順で反映する。
+- 環境変数 `BETTER_AUTH_SECRET`（32文字以上） / `BETTER_AUTH_URL` が必須（`apps/web/env.ts`）。
 
 ### UIコンポーネントの追加
 

@@ -11,6 +11,12 @@ export default function Home() {
         <Link href="/posts" className="underline">
           記事一覧へ
         </Link>
+        <Link href="/auth/sign-in" className="underline">
+          ログイン
+        </Link>
+        <Link href="/dashboard" className="underline">
+          マイページへ
+        </Link>
       </div>
     </div>
   );

@@ -8,11 +8,11 @@
 
 ### 今回の決定事項（ユーザー確認済み）
 
-| 項目 | 決定 |
-| --- | --- |
-| UI 導入範囲 | `@better-auth-ui/auth` のみ（sign-in / sign-up / forgot-password / reset-password / verify-email / sign-out / auth-redirect）。settings・user-button は入れない |
-| 認証方式 | メール + パスワードのみ（`emailAndPassword.enabled: true`）。OAuth は入れない |
-| コンポーネント配置 | `app/features/auth/`（既存の `app/features/post/` 規約に合わせる） |
+| 項目               | 決定                                                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI 導入範囲        | `@better-auth-ui/auth` のみ（sign-in / sign-up / forgot-password / reset-password / verify-email / sign-out / auth-redirect）。settings・user-button は入れない |
+| 認証方式           | メール + パスワードのみ（`emailAndPassword.enabled: true`）。OAuth は入れない                                                                                   |
+| コンポーネント配置 | `app/features/auth/`（既存の `app/features/post/` 規約に合わせる）                                                                                              |
 
 ### 調査で判明した重要な事実
 

@@ -18,6 +18,7 @@ supabase/         Supabase CLI のローカル開発設定
 ### apps/web
 
 - [Next.js](https://nextjs.org/)（App Router、Turbopack） + [React](https://react.dev/) + TypeScript
+- 認証: [better-auth](https://better-auth.com/)（メール + パスワード） + [Better Auth UI](https://better-auth-ui.com/)（shadcn レジストリ配布、`base-nova` スタイル）
 - 環境変数: [@t3-oss/env-nextjs](https://env.t3.gg/) + [valibot](https://valibot.dev/) によるスキーマ検証
 - テーブル: [TanStack Table](https://tanstack.com/table)（`shadcn/ui` のDataTableパターンで利用）
 - スタイリング: [Tailwind CSS](https://tailwindcss.com/) v4
@@ -39,8 +40,14 @@ pnpm install
 supabase start                 # ローカルSupabase（Postgres）を起動
 cp packages/schema/.env.example packages/schema/.env
 cp apps/web/.env.example apps/web/.env.local
+# apps/web/.env.local の BETTER_AUTH_SECRET を設定（openssl rand -base64 32 で生成）
+pnpm --filter @repo/schema exec prisma migrate deploy   # Post / User / Session 等のテーブルを作成
 pnpm dev
 ```
+
+`supabase db reset` を実行した後は、Supabase CLI側のマイグレーションが無効化されている（`supabase/config.toml` の `[db.migrations] enabled = false`）ため、`pnpm --filter @repo/schema exec prisma migrate deploy` を再実行してテーブルを作り直す必要がある。
+
+`http://localhost:3000/auth/sign-up` からアカウント作成、`http://localhost:3000/auth/sign-in` からログインができる。
 
 - `pnpm lint` — oxlintでlint
 - `pnpm format` / `pnpm format:check` — oxfmtでフォーマット / チェック
