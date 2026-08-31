@@ -1,14 +1,15 @@
-import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { auth } from "@/features/core/auth/auth";
+import { getSession } from "@/features/core/auth/usecase/get-session";
 import { Button } from "@/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 
 export async function DashboardContent() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSession();
 
+  // dashboard/layout.tsx のガードで既に弾かれているため到達しないが、
+  // session を非nullに絞り込むために残している。
   if (!session) redirect("/auth/sign-in");
 
   return (
