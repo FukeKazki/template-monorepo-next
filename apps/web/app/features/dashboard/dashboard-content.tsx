@@ -23,6 +23,11 @@ export async function DashboardContent() {
         <Button
           variant="outline"
           nativeButton={false}
+          render={<Link href="/settings/account">アカウント設定</Link>}
+        />
+        <Button
+          variant="outline"
+          nativeButton={false}
           render={<Link href="/auth/sign-out">ログアウト</Link>}
         />
       </CardContent>

@@ -53,9 +53,15 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 ### 認証
 
 - サーバー側は [better-auth](https://better-auth.com/)（`apps/web/app/lib/auth.ts`）、UIは [Better Auth UI](https://better-auth-ui.com/) の shadcn レジストリ配布（`base-nova` スタイル）を使用。メール + パスワード認証のみ（`emailAndPassword.enabled: true`）、OAuthは未導入。
-- `apps/web/app/features/auth/` は shadcn CLI（`pnpm dlx shadcn@latest add @better-auth-ui/auth --cwd apps/web`）が生成したコピー。手で編集してよいが、再実行すると上書きされる（`-o` を付けない場合は差分確認のプロンプトが出る）。
+- `apps/web/app/features/auth/` は shadcn CLI が生成したコピー。手で編集してよいが、再実行すると上書きされる（`-o` を付けない場合は差分確認のプロンプトが出る）。生成コマンドは2種類:
+  - サインイン/サインアップ等: `pnpm dlx shadcn@latest add @better-auth-ui/auth --cwd apps/web`
+  - アカウント設定（`app/features/auth/settings/`, `app/features/auth/user/`）: `pnpm dlx shadcn@latest add @better-auth-ui/settings --cwd apps/web`
+  - 両者は `additional-field.tsx` / `open-email-button.tsx` / `password-strength-meter.tsx` / `app/lib/auth/*.ts` を共有するため、どちらを再実行しても互いに上書きし合う。実行後は `pnpm format` を掛けてから `git diff` を確認すること（shadcnの出力はoxfmt準拠ではないため、整形しないと差分が実質すべてのUIファイルに広がって見える）。
 - [components.json](apps/web/components.json) の `registries` に `@better-auth-ui` を `https://better-auth-ui.com/r/base-nova/{name}.json` として明示している。スタイル無指定（`/r/{name}.json`）は `radix-nova` にリダイレクトされ、本リポジトリの `base-nova`（Base UI）と食い違ってしまうため。
 - APIルートは `apps/web/app/api/auth/[...all]/route.ts`（`toNextJsHandler`）、クライアントは `apps/web/app/lib/auth-client.ts`（`createAuthClient`）。認証ページは `apps/web/app/auth/[path]/page.tsx` で `viewPaths.auth` に列挙されたpathのみ許可し、それ以外は404にする。
+- アカウント設定ページは `apps/web/app/settings/[path]/page.tsx`（`viewPaths.settings` = `account` / `security` のみ許可）。`<Settings>` は内部で `useAuthenticate()` を呼ぶため、未ログイン時は自動で `/auth/sign-in` にリダイレクトされる（ページ側でのセッションガードは不要）。`basePaths` / `viewPaths` はライブラリ既定値のまま上書きしていない。
+- `auth.ts` の `user.changeEmail` は `enabled: true` + `updateEmailWithoutVerification: true`。この2つが揃っていないと設定画面のメール変更が `400 CHANGE_EMAIL_DISABLED` もしくは `Verification email isn't enabled` で失敗する。メール送信基盤を導入したら `sendChangeEmailConfirmation` に切り替えて `updateEmailWithoutVerification` を外すこと。
+- アバターは `AuthProvider` に `avatar.upload` を渡していないため、リサイズ後の画像がdata URLとして `User.image` に直接保存される。外部ストレージに載せる場合は `avatar={{ upload, delete }}` を渡す（`apps/web/app/features/auth/providers.tsx`）。
 - better-authのPrismaスキーマ更新は手書きせず、CLIで再生成する: `pnpm dlx auth@latest generate --config apps/web/app/lib/auth.ts --output packages/schema/prisma/schema.prisma --adapter prisma --dialect postgresql -y`（ルートから実行。`apps/web/.env.local` の環境変数読み込みが必要なため `set -a && source apps/web/.env.local && set +a` を前置する）。その後 `pnpm --filter @repo/schema exec prisma format` → `prisma migrate dev` → `pnpm --filter @repo/schema generate` の順で反映する。
 - 環境変数 `BETTER_AUTH_SECRET`（32文字以上） / `BETTER_AUTH_URL` が必須（`apps/web/env.ts`）。
 
