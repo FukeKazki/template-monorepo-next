@@ -1,2 +1,2 @@
 export { client } from "./client";
-export type { PostModel as Post } from "./generated/prisma/models";
+export type { PostModel as Post, UserModel as User } from "./generated/prisma/models";

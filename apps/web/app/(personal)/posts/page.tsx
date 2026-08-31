@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { PostList } from "@/features/post/post-list";
+import { PostList } from "@/features/post/component/post-list";
 
 export default function PostsPage() {
   return (

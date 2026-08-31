@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 export async function DashboardContent() {
   const session = await getSession();
 
-  // dashboard/layout.tsx のガードで既に弾かれているため到達しないが、
+  // (personal)/layout.tsx のガードで既に弾かれているため到達しないが、
   // session を非nullに絞り込むために残している。
   if (!session) redirect("/auth/sign-in");
 
@@ -21,6 +21,11 @@ export async function DashboardContent() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{session.user.email}</p>
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link href="/posts">記事一覧</Link>}
+        />
         <Button
           variant="outline"
           nativeButton={false}

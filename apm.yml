@@ -7,6 +7,11 @@ targets:
 dependencies:
   apm:
     - vercel-labs/agent-skills/skills/react-best-practices
+    - vercel-labs/next-skills/skills/next-best-practices#dc1de9caf7612d73f56a8dec3cb1bd6c9ec096b9
+    - vercel-labs/next-skills/skills/next-cache-components#dc1de9caf7612d73f56a8dec3cb1bd6c9ec096b9
+    - better-auth-ui/better-auth-ui/packages/react/skills/better-auth-ui-react
+    - better-auth-ui/better-auth-ui/packages/core/skills/better-auth-ui-core
+    - better-auth-ui/better-auth-ui/packages/locales/skills/better-auth-ui-localization
   mcp:
     - "@playwright/mcp@latest"
     - microsoft/playwright-mcp

@@ -7,7 +7,7 @@ import { getServerQueryClient } from "@/lib/server-query-client";
 
 // children をこのコンポーネントの戻り値として描画することで、
 // セッションが解決するまで配下ページをレンダリングさせない。
-async function DashboardGuard({ children }: { children: React.ReactNode }) {
+async function PersonalGuard({ children }: { children: React.ReactNode }) {
   const session = await getSession();
 
   if (!session) redirect("/auth/sign-in");
@@ -17,10 +17,10 @@ async function DashboardGuard({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function PersonalLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<p>読み込み中...</p>}>
-      <DashboardGuard>{children}</DashboardGuard>
+      <PersonalGuard>{children}</PersonalGuard>
     </Suspense>
   );
 }

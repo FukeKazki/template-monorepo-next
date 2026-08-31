@@ -33,7 +33,13 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 - [Next.js](https://nextjs.org/) の App Router（`app/` ディレクトリ）構成。`src/` は存在せず、ルーティング・コンポーネント・ユーティリティはすべて `app/` 配下に置く。
 - `app/layout.tsx` / `app/page.tsx` — ルートレイアウトとトップページ。ルーティングはNext.jsのファイルベース規約（`app/**/page.tsx`）に従う。`typedRoutes: true`（[next.config.mjs](apps/web/next.config.mjs)）により型安全なルートリンクが有効。
 - `app/ui/` — shadcn/ui 由来の再利用可能UIプリミティブ（例: `ui/button.tsx`）。shadcn CLIで追加されるコンポーネントの置き場所（[components.json](apps/web/components.json) の `aliases.ui` 参照）。内部は [Base UI](https://base-ui.com/)（`@base-ui/react`）をプリミティブとして利用。
-- `app/features/<feature名>/` — feature単位のディレクトリ規約。サーバー専用の取得関数（例: `list-posts.ts`）、`"use client"` の表示コンポーネント（`*-columns.tsx` / `*-table.tsx`）、DBアクセスを行うasync Server Component（`*-list.tsx`）、Story（`*.stories.tsx`）、テスト（`*.spec.tsx`）を同じディレクトリに同居させる（`app/features/post/` 参照）。`cacheComponents: true`（[next.config.mjs](apps/web/next.config.mjs)）下では、DBアクセスを含むServer Componentの先頭で `await connection()`（`next/server`）を呼んで動的レンダリングに倒し、呼び出し側で `<Suspense>` に包むこと。これを怠るとDB接続の無い環境（CIなど）での `next build` が失敗する。
+- `app/features/<feature名>/` — feature単位のディレクトリ規約。feature内を `repo/` → `usecase/` → `component/` の3層に分け、依存はこの一方向に流す（参照実装は `app/features/post/`）。
+  - `repo/` — Prisma（`@repo/schema`）にアクセスする関数と、その取得結果の型を置く（`repo/find-all.ts`）。ファイル名は永続化操作を表す動詞（`find-all` / `find-by-id` など）。
+  - `usecase/` — repoを組み合わせるアプリケーションロジック（`usecase/get-post-list.ts`）。`app/features/core/auth/usecase/get-session.ts` と同じ位置づけで、componentからrepoを直接呼ばないための境界。
+  - `component/` — 表示コンポーネント、Story（`*.stories.tsx`）、テスト（`*.spec.tsx`）を同居させる。componentがrepoを参照するのは型のみ（`import type`）に留める。
+    - 外部（`app/**/page.tsx` など）から使うコンポーネントは `component/<名前>/index.tsx` として1ディレクトリにまとめ、そこからしか参照されない子コンポーネント・Story・テストは同じディレクトリ内に並べる（`component/post-list/index.tsx` と `component/post-list/post-table.tsx` / `post-columns.tsx` / `post-table.stories.tsx` / `post-table.spec.tsx`）。import側は `@/features/post/component/post-list` のようにディレクトリを指す。
+    - DBアクセスを行うasync Server Component（`post-list/index.tsx`）と、`"use client"` の表示専用コンポーネント（`post-table.tsx` / `post-columns.tsx`）を分ける。
+  - `cacheComponents: true`（[next.config.mjs](apps/web/next.config.mjs)）下では、DBアクセスを含むServer Componentの先頭で `await connection()`（`next/server`）を呼んで動的レンダリングに倒し、呼び出し側で `<Suspense>` に包むこと。これを怠るとDB接続の無い環境（CIなど）での `next build` が失敗する。
 - `app/features/core/<feature名>/` — 認証などアプリ基盤の機能（業務ドメインではないもの）はここに置く。業務機能は `app/features/` 直下のまま。基盤featureは「UIコンポーネントを `components/` サブディレクトリに、設定・ロジック・フックをfeature直下に」置いて分ける（`app/features/core/auth/` 参照）。
 - `app/providers.tsx` — アプリ全体のProviderツリー（`QueryClientProvider` + `AuthProvider` + `Toaster`）。`app/layout.tsx` から使う。認証専用ではないため features の外に置く。
 - `app/lib/utils.ts` — `cn()`（`clsx` + `tailwind-merge`）などの共通ユーティリティ。
@@ -67,7 +73,7 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 - アカウント設定ページは `apps/web/app/settings/[path]/page.tsx`（`viewPaths.settings` = `account` / `security` のみ許可）。`<Settings>` は内部で `useAuthenticate()` を呼ぶため、未ログイン時は自動で `/auth/sign-in` にリダイレクトされる（ページ側でのセッションガードは不要）。`basePaths` / `viewPaths` はライブラリ既定値のまま上書きしていない。
 - `auth.ts` の `user.changeEmail` は `enabled: true` + `updateEmailWithoutVerification: true`。この2つが揃っていないと設定画面のメール変更が `400 CHANGE_EMAIL_DISABLED` もしくは `Verification email isn't enabled` で失敗する。メール送信基盤を導入したら `sendChangeEmailConfirmation` に切り替えて `updateEmailWithoutVerification` を外すこと。
 - アバターは `AuthProvider` に `avatar.upload` を渡していないため、リサイズ後の画像がdata URLとして `User.image` に直接保存される。外部ストレージに載せる場合は `avatar={{ upload, delete }}` を渡す（`apps/web/app/providers.tsx`）。
-- better-authのPrismaスキーマ更新は手書きせず、CLIで再生成する: `pnpm dlx auth@latest generate --config apps/web/app/features/core/auth/auth.ts --output packages/schema/prisma/schema.prisma --adapter prisma --dialect postgresql -y`（ルートから実行。`apps/web/.env.local` の環境変数読み込みが必要なため `set -a && source apps/web/.env.local && set +a` を前置する）。その後 `pnpm --filter @repo/schema exec prisma format` → `prisma migrate dev` → `pnpm --filter @repo/schema generate` の順で反映する。
+- better-authのPrismaスキーマ更新は手書きせず、CLIで再生成する: `pnpm dlx auth@latest generate --config apps/web/app/features/core/auth/auth.ts --output packages/schema/prisma/schema.prisma --adapter prisma --dialect postgresql -y`（ルートから実行。`apps/web/.env.local` の環境変数読み込みが必要なため `set -a && source apps/web/.env.local && set +a` を前置する）。その後 `pnpm --filter @repo/schema exec prisma format` → `prisma migrate dev` → `pnpm --filter @repo/schema generate` の順で反映する。**このCLIはスキーマファイル全体を書き出すため、業務モデル（`Post`）や `User.posts` のような逆リレーションを落とすことがある。実行後は必ず `git diff` でそれらが残っているか確認する。**
 - 環境変数 `BETTER_AUTH_SECRET`（32文字以上） / `BETTER_AUTH_URL` が必須（`apps/web/env.ts`）。
 
 ### UIコンポーネントの追加

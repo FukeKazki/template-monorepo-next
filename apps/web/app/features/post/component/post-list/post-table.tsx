@@ -1,9 +1,8 @@
 "use client";
 
-import type { Post } from "@repo/schema";
-
 import { DataTable } from "@/ui/data-table";
 
+import type { Post } from "../../domain/entity/post";
 import { postColumns } from "./post-columns";
 
 type PostTableProps = {

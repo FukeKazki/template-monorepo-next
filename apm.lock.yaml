@@ -1,7 +1,51 @@
 lockfile_version: '1'
-generated_at: '2026-08-27T01:20:01.038792+00:00'
+generated_at: '2026-08-31T23:40:18.079500+00:00'
 apm_version: 0.28.0
 dependencies:
+- repo_url: better-auth-ui/better-auth-ui
+  name: better-auth-ui-core
+  host: github.com
+  resolved_commit: 686d77149f3bde69a09e26060c1aeab399204452
+  version: unknown
+  virtual_path: packages/core/skills/better-auth-ui-core
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/better-auth-ui-core
+  - .claude/skills/better-auth-ui-core/SKILL.md
+  deployed_file_hashes:
+    .claude/skills/better-auth-ui-core/SKILL.md: sha256:c9c62a115682fd12be23fe8540fceae31caed729f6856a0239e15d2c368ae841
+  content_hash: sha256:26672a107d2c6862d74951d71223560de592f9dd4537a4e37225cd5157e8ae3a
+- repo_url: better-auth-ui/better-auth-ui
+  name: better-auth-ui-localization
+  host: github.com
+  resolved_commit: 686d77149f3bde69a09e26060c1aeab399204452
+  version: unknown
+  virtual_path: packages/locales/skills/better-auth-ui-localization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/better-auth-ui-localization
+  - .claude/skills/better-auth-ui-localization/SKILL.md
+  deployed_file_hashes:
+    .claude/skills/better-auth-ui-localization/SKILL.md: sha256:0c4edb50d17753ef4dc26f62df8d1821fac717868db2e27c7c148d5845b218a2
+  content_hash: sha256:eb5c0314c0d2dec73716a430f54309302d4823cd95aae8491fd083138f19ecb4
+- repo_url: better-auth-ui/better-auth-ui
+  name: better-auth-ui-react
+  host: github.com
+  resolved_commit: 686d77149f3bde69a09e26060c1aeab399204452
+  version: unknown
+  virtual_path: packages/react/skills/better-auth-ui-react
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/better-auth-ui-react
+  - .claude/skills/better-auth-ui-react/SKILL.md
+  - .claude/skills/better-auth-ui-react/references/shadcn.md
+  deployed_file_hashes:
+    .claude/skills/better-auth-ui-react/SKILL.md: sha256:60183f855bfe254784752a40303cd676fe9595449af20b3155808f0114540c79
+    .claude/skills/better-auth-ui-react/references/shadcn.md: sha256:12f0c243bb0a4f9e3602cfc7fd7d9a23525835948675cd2110ab9bb0a4550e4b
+  content_hash: sha256:a05a9eadd2a1fd82a2cb9c2d1d54702871da78bf9bf8381bd774411ed65067a6
 - repo_url: vercel-labs/agent-skills
   name: vercel-react-best-practices
   host: github.com
@@ -166,7 +210,345 @@ dependencies:
     .claude/skills/react-best-practices/rules/server-parallel-nested-fetching.md: sha256:ad5d9656984d4a959997a2367bf59cc6632297b4634a1dd13a087939d83f30b3
     .claude/skills/react-best-practices/rules/server-serialization.md: sha256:f4c7d68b29c82381baad059c4a7f09e868e71ec9c3115a26ad3ae7d24c0dfe1f
   content_hash: sha256:74f142d28d360d78e8bac4f239a84c87f0ced9015729bc72b5458d82ff45b015
+- repo_url: vercel-labs/next-skills
+  name: next-best-practices
+  host: github.com
+  resolved_commit: dc1de9caf7612d73f56a8dec3cb1bd6c9ec096b9
+  resolved_ref: dc1de9caf7612d73f56a8dec3cb1bd6c9ec096b9
+  version: unknown
+  virtual_path: skills/next-best-practices
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/next-best-practices
+  - .claude/skills/next-best-practices/SKILL.md
+  - .claude/skills/next-best-practices/async-patterns.md
+  - .claude/skills/next-best-practices/bundling.md
+  - .claude/skills/next-best-practices/data-patterns.md
+  - .claude/skills/next-best-practices/debug-tricks.md
+  - .claude/skills/next-best-practices/directives.md
+  - .claude/skills/next-best-practices/error-handling.md
+  - .claude/skills/next-best-practices/file-conventions.md
+  - .claude/skills/next-best-practices/font.md
+  - .claude/skills/next-best-practices/functions.md
+  - .claude/skills/next-best-practices/hydration-error.md
+  - .claude/skills/next-best-practices/image.md
+  - .claude/skills/next-best-practices/metadata.md
+  - .claude/skills/next-best-practices/parallel-routes.md
+  - .claude/skills/next-best-practices/route-handlers.md
+  - .claude/skills/next-best-practices/rsc-boundaries.md
+  - .claude/skills/next-best-practices/runtime-selection.md
+  - .claude/skills/next-best-practices/scripts.md
+  - .claude/skills/next-best-practices/self-hosting.md
+  - .claude/skills/next-best-practices/suspense-boundaries.md
+  deployed_file_hashes:
+    .claude/skills/next-best-practices/SKILL.md: sha256:c78f952d4e98bf3694856dbf70c03a6037d4e258ff3701f2642bfdf108549a25
+    .claude/skills/next-best-practices/async-patterns.md: sha256:3a5e4a91d8399f0922c4a3b15b3490fbeb7396f976139a92311ea34cfa300584
+    .claude/skills/next-best-practices/bundling.md: sha256:5496b337073985068c61527e0a89fbf7088faa47b9f92d2dd09a7d070cb48a7c
+    .claude/skills/next-best-practices/data-patterns.md: sha256:538c8e24cd60eded9825a9461f2c644f5e6e5203d95aa4bf7c9486412bcc7aa1
+    .claude/skills/next-best-practices/debug-tricks.md: sha256:62617a7cb131a2111f9f033617404fadb3458d56aeb0643f75aa5b2e43abf192
+    .claude/skills/next-best-practices/directives.md: sha256:60b82ee24a8d43631da59beeec11f46ab25ce83c8000578f2222ecb6b6cadf4d
+    .claude/skills/next-best-practices/error-handling.md: sha256:30b4e825b625df01d4a7c441591ac46782aab4f913432e96f408153d5fa62098
+    .claude/skills/next-best-practices/file-conventions.md: sha256:0fed8bd429983c930c95eab3ab0254d4f2c128068fa290d758a057e3467252c3
+    .claude/skills/next-best-practices/font.md: sha256:cb1f8d43e8fbca39839056b4621724837858bdace13e73bf3faf69abca318a21
+    .claude/skills/next-best-practices/functions.md: sha256:39a8a418af501d7132d289f4b5dd6cae59d1bfa6fda941d502fc29bb0204e079
+    .claude/skills/next-best-practices/hydration-error.md: sha256:d4baec07ab818045e284c45dd24422685ac934a38ea325139651f664a94eff57
+    .claude/skills/next-best-practices/image.md: sha256:231a15ddea67fe0b965762cc89993ca5aaeb0c35c0e67767bd53ca138ec04c05
+    .claude/skills/next-best-practices/metadata.md: sha256:19b00274877056f222f2284be5ade2479690e79e86af9a0466bc9d209506a95d
+    .claude/skills/next-best-practices/parallel-routes.md: sha256:d8a1c2546d90af2b37e22a4a56a1978555af0d62a7683e349ce3e3287ab8a4af
+    .claude/skills/next-best-practices/route-handlers.md: sha256:976a17de8024b3a65063350ae0fb6b9b617293f06358305800c858f58b015680
+    .claude/skills/next-best-practices/rsc-boundaries.md: sha256:2b50b0310884609efc9f2620fbb81ef83a30a810544e449ff669c55935d5b920
+    .claude/skills/next-best-practices/runtime-selection.md: sha256:7abb95f9af0f4769e7e9e91aba94a5787ed16e2c4009a140c8577a3a49828060
+    .claude/skills/next-best-practices/scripts.md: sha256:fff3bc7530d5af472e2825fde69a26218c9e58acba74d60913f403baab4628a3
+    .claude/skills/next-best-practices/self-hosting.md: sha256:f59e9afa0ff4dcbe20374dff13517ccec3ac6a239ef6d02e0ee8863cf9fc7082
+    .claude/skills/next-best-practices/suspense-boundaries.md: sha256:63e2e7125b1a1a9d652dd301814ad7140f8ab3ad6726b2b53df76a89d9bc262a
+  content_hash: sha256:4bf1b21f7a66848642c150cab284f24c004ad6da0f717eed4fe9db74eaa6b6a8
+- repo_url: vercel-labs/next-skills
+  name: next-cache-components
+  host: github.com
+  resolved_commit: dc1de9caf7612d73f56a8dec3cb1bd6c9ec096b9
+  resolved_ref: dc1de9caf7612d73f56a8dec3cb1bd6c9ec096b9
+  version: unknown
+  virtual_path: skills/next-cache-components
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/next-cache-components
+  - .claude/skills/next-cache-components/SKILL.md
+  deployed_file_hashes:
+    .claude/skills/next-cache-components/SKILL.md: sha256:92fc6ac94c5cabdcd13c7dc7aabd6a4d04921e6295dfc00dd9888e375fd1ff4c
+  content_hash: sha256:a94b83ddcd2ff1c30722577f693b1bfe32f2e1a83abdd6c08c2d6cc6753b53c8
 deployments:
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-auth-ui-core
+  runtime: null
+  scope: project
+  owners:
+  - better-auth-ui/better-auth-ui/packages/core/skills/better-auth-ui-core
+  active_owner: better-auth-ui/better-auth-ui/packages/core/skills/better-auth-ui-core
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-auth-ui-core/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - better-auth-ui/better-auth-ui/packages/core/skills/better-auth-ui-core
+  active_owner: better-auth-ui/better-auth-ui/packages/core/skills/better-auth-ui-core
+  content_hash: sha256:c9c62a115682fd12be23fe8540fceae31caed729f6856a0239e15d2c368ae841
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-auth-ui-localization
+  runtime: null
+  scope: project
+  owners:
+  - better-auth-ui/better-auth-ui/packages/locales/skills/better-auth-ui-localization
+  active_owner: better-auth-ui/better-auth-ui/packages/locales/skills/better-auth-ui-localization
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-auth-ui-localization/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - better-auth-ui/better-auth-ui/packages/locales/skills/better-auth-ui-localization
+  active_owner: better-auth-ui/better-auth-ui/packages/locales/skills/better-auth-ui-localization
+  content_hash: sha256:0c4edb50d17753ef4dc26f62df8d1821fac717868db2e27c7c148d5845b218a2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-auth-ui-react
+  runtime: null
+  scope: project
+  owners:
+  - better-auth-ui/better-auth-ui/packages/react/skills/better-auth-ui-react
+  active_owner: better-auth-ui/better-auth-ui/packages/react/skills/better-auth-ui-react
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-auth-ui-react/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - better-auth-ui/better-auth-ui/packages/react/skills/better-auth-ui-react
+  active_owner: better-auth-ui/better-auth-ui/packages/react/skills/better-auth-ui-react
+  content_hash: sha256:60183f855bfe254784752a40303cd676fe9595449af20b3155808f0114540c79
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-auth-ui-react/references/shadcn.md
+  runtime: null
+  scope: project
+  owners:
+  - better-auth-ui/better-auth-ui/packages/react/skills/better-auth-ui-react
+  active_owner: better-auth-ui/better-auth-ui/packages/react/skills/better-auth-ui-react
+  content_hash: sha256:12f0c243bb0a4f9e3602cfc7fd7d9a23525835948675cd2110ab9bb0a4550e4b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:c78f952d4e98bf3694856dbf70c03a6037d4e258ff3701f2642bfdf108549a25
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/async-patterns.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:3a5e4a91d8399f0922c4a3b15b3490fbeb7396f976139a92311ea34cfa300584
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/bundling.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:5496b337073985068c61527e0a89fbf7088faa47b9f92d2dd09a7d070cb48a7c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/data-patterns.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:538c8e24cd60eded9825a9461f2c644f5e6e5203d95aa4bf7c9486412bcc7aa1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/debug-tricks.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:62617a7cb131a2111f9f033617404fadb3458d56aeb0643f75aa5b2e43abf192
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/directives.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:60b82ee24a8d43631da59beeec11f46ab25ce83c8000578f2222ecb6b6cadf4d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/error-handling.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:30b4e825b625df01d4a7c441591ac46782aab4f913432e96f408153d5fa62098
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/file-conventions.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:0fed8bd429983c930c95eab3ab0254d4f2c128068fa290d758a057e3467252c3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/font.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:cb1f8d43e8fbca39839056b4621724837858bdace13e73bf3faf69abca318a21
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/functions.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:39a8a418af501d7132d289f4b5dd6cae59d1bfa6fda941d502fc29bb0204e079
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/hydration-error.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:d4baec07ab818045e284c45dd24422685ac934a38ea325139651f664a94eff57
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/image.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:231a15ddea67fe0b965762cc89993ca5aaeb0c35c0e67767bd53ca138ec04c05
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/metadata.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:19b00274877056f222f2284be5ade2479690e79e86af9a0466bc9d209506a95d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/parallel-routes.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:d8a1c2546d90af2b37e22a4a56a1978555af0d62a7683e349ce3e3287ab8a4af
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/route-handlers.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:976a17de8024b3a65063350ae0fb6b9b617293f06358305800c858f58b015680
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/rsc-boundaries.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:2b50b0310884609efc9f2620fbb81ef83a30a810544e449ff669c55935d5b920
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/runtime-selection.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:7abb95f9af0f4769e7e9e91aba94a5787ed16e2c4009a140c8577a3a49828060
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/scripts.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:fff3bc7530d5af472e2825fde69a26218c9e58acba74d60913f403baab4628a3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/self-hosting.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:f59e9afa0ff4dcbe20374dff13517ccec3ac6a239ef6d02e0ee8863cf9fc7082
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-best-practices/suspense-boundaries.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-best-practices
+  active_owner: vercel-labs/next-skills/skills/next-best-practices
+  content_hash: sha256:63e2e7125b1a1a9d652dd301814ad7140f8ab3ad6726b2b53df76a89d9bc262a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-cache-components
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-cache-components
+  active_owner: vercel-labs/next-skills/skills/next-cache-components
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/next-cache-components/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/next-skills/skills/next-cache-components
+  active_owner: vercel-labs/next-skills/skills/next-cache-components
+  content_hash: sha256:92fc6ac94c5cabdcd13c7dc7aabd6a4d04921e6295dfc00dd9888e375fd1ff4c
 - kind: project-relative
   target: claude
   value: .claude/skills/react-best-practices

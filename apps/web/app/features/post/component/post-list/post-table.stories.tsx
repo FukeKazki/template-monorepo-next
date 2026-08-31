@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import type { Post } from "@repo/schema";
-
+import type { Post } from "../../domain/entity/post";
 import { PostTable } from "./post-table";
 
 const dummyPosts: Post[] = [
@@ -12,6 +11,8 @@ const dummyPosts: Post[] = [
     published: true,
     createdAt: new Date("2026-01-10"),
     updatedAt: new Date("2026-01-10"),
+    authorId: "user-1",
+    author: { id: "user-1", name: "サンプル太郎" },
   },
   {
     id: "2",
@@ -20,6 +21,8 @@ const dummyPosts: Post[] = [
     published: false,
     createdAt: new Date("2026-01-15"),
     updatedAt: new Date("2026-01-15"),
+    authorId: "user-2",
+    author: { id: "user-2", name: "サンプル花子" },
   },
 ];
 
