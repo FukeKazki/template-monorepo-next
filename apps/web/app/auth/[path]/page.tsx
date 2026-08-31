@@ -2,7 +2,7 @@ import { viewPaths } from "@better-auth-ui/core";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { Auth } from "@/features/auth/auth";
+import { Auth } from "@/features/core/auth/components/auth";
 
 const validAuthPaths = new Set<string>(Object.values(viewPaths.auth));
 

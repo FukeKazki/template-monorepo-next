@@ -7,7 +7,7 @@ import { Button } from "@/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/ui/field";
 import { Input } from "@/ui/input";
 import { Spinner } from "@/ui/spinner";
-import { useSignInContinuation } from "@/lib/auth/use-sign-in-continuation";
+import { useSignInContinuation } from "@/features/core/auth/use-sign-in-continuation";
 
 export interface FreshSessionPromptProps {
   onFresh: () => unknown | Promise<unknown>;

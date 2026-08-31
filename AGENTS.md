@@ -34,6 +34,8 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 - `app/layout.tsx` / `app/page.tsx` — ルートレイアウトとトップページ。ルーティングはNext.jsのファイルベース規約（`app/**/page.tsx`）に従う。`typedRoutes: true`（[next.config.mjs](apps/web/next.config.mjs)）により型安全なルートリンクが有効。
 - `app/ui/` — shadcn/ui 由来の再利用可能UIプリミティブ（例: `ui/button.tsx`）。shadcn CLIで追加されるコンポーネントの置き場所（[components.json](apps/web/components.json) の `aliases.ui` 参照）。内部は [Base UI](https://base-ui.com/)（`@base-ui/react`）をプリミティブとして利用。
 - `app/features/<feature名>/` — feature単位のディレクトリ規約。サーバー専用の取得関数（例: `list-posts.ts`）、`"use client"` の表示コンポーネント（`*-columns.tsx` / `*-table.tsx`）、DBアクセスを行うasync Server Component（`*-list.tsx`）、Story（`*.stories.tsx`）、テスト（`*.spec.tsx`）を同じディレクトリに同居させる（`app/features/post/` 参照）。`cacheComponents: true`（[next.config.mjs](apps/web/next.config.mjs)）下では、DBアクセスを含むServer Componentの先頭で `await connection()`（`next/server`）を呼んで動的レンダリングに倒し、呼び出し側で `<Suspense>` に包むこと。これを怠るとDB接続の無い環境（CIなど）での `next build` が失敗する。
+- `app/features/core/<feature名>/` — 認証などアプリ基盤の機能（業務ドメインではないもの）はここに置く。業務機能は `app/features/` 直下のまま。基盤featureは「UIコンポーネントを `components/` サブディレクトリに、設定・ロジック・フックをfeature直下に」置いて分ける（`app/features/core/auth/` 参照）。
+- `app/providers.tsx` — アプリ全体のProviderツリー（`QueryClientProvider` + `AuthProvider` + `Toaster`）。`app/layout.tsx` から使う。認証専用ではないため features の外に置く。
 - `app/lib/utils.ts` — `cn()`（`clsx` + `tailwind-merge`）などの共通ユーティリティ。
 - `app/globals.css` — Tailwind CSS v4のエントリーポイントとCSS変数ベースのテーマ定義（`app/layout.tsx` からimport）。
 - `app/test/setup.ts` — Vitestの `unit` プロジェクト向けグローバルセットアップ（Testing Libraryの `cleanup`）。
@@ -52,17 +54,20 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 
 ### 認証
 
-- サーバー側は [better-auth](https://better-auth.com/)（`apps/web/app/lib/auth.ts`）、UIは [Better Auth UI](https://better-auth-ui.com/) の shadcn レジストリ配布（`base-nova` スタイル）を使用。メール + パスワード認証のみ（`emailAndPassword.enabled: true`）、OAuthは未導入。
-- `apps/web/app/features/auth/` は shadcn CLI が生成したコピー。手で編集してよいが、再実行すると上書きされる（`-o` を付けない場合は差分確認のプロンプトが出る）。生成コマンドは2種類:
+- 認証関連のファイルは `apps/web/app/features/core/auth/` に集約している（UIは `components/` 配下、サーバー設定・クライアント・フックはfeature直下）。App Routerの `page.tsx` / `route.ts` は features の外（`app/auth/[path]/`, `app/settings/[path]/`, `app/api/auth/[...all]/`）に置く。
+- サーバー側は [better-auth](https://better-auth.com/)（`apps/web/app/features/core/auth/auth.ts`）、UIは [Better Auth UI](https://better-auth-ui.com/) の shadcn レジストリ配布（`base-nova` スタイル）を使用。メール + パスワード認証のみ（`emailAndPassword.enabled: true`）、OAuthは未導入。
+- `apps/web/app/features/core/auth/components/` は shadcn CLI が生成したコピー。手で編集してよい。生成コマンドは2種類:
   - サインイン/サインアップ等: `pnpm dlx shadcn@latest add @better-auth-ui/auth --cwd apps/web`
-  - アカウント設定（`app/features/auth/settings/`, `app/features/auth/user/`）: `pnpm dlx shadcn@latest add @better-auth-ui/settings --cwd apps/web`
-  - 両者は `additional-field.tsx` / `open-email-button.tsx` / `password-strength-meter.tsx` / `app/lib/auth/*.ts` を共有するため、どちらを再実行しても互いに上書きし合う。実行後は `pnpm format` を掛けてから `git diff` を確認すること（shadcnの出力はoxfmt準拠ではないため、整形しないと差分が実質すべてのUIファイルに広がって見える）。
+  - アカウント設定（`components/settings/`, `components/user/`）: `pnpm dlx shadcn@latest add @better-auth-ui/settings --cwd apps/web`
+  - 両者は `additional-field.tsx` / `open-email-button.tsx` / `password-strength-meter.tsx` / `two-factor-methods.ts` / `use-sign-in-continuation.ts` を共有するため、どちらを再実行しても互いに上書きし合う。
+  - **CLIの出力先は本リポジトリの配置と一致しない**。レジストリ側のパスが `src/components/auth/*.tsx` / `src/lib/auth/*.ts` 固定で、[components.json](apps/web/components.json) の `aliases` をどう変えても `features/core/auth/components/` には着地させられないため、`aliases` は既定のまま（`components: "@/features"`, `lib: "@/lib"`）にしてある。よって再実行すると `app/features/auth/` と `app/lib/auth/` に**新規生成**される。手順は「生成 → `git status` で差分確認 → `app/features/auth/**` を `app/features/core/auth/components/` へ、`app/lib/auth/*.ts` を `app/features/core/auth/` へ移し替え → 空になった `app/features/auth/` と `app/lib/auth/` を削除 → `@/lib/auth/...` / `@/features/auth/...` の import を新パスに書き換え → `pnpm format` → `pnpm typecheck`」。
+  - `pnpm format` はshadcn実行後に必ず掛けること（shadcnの出力はoxfmt準拠ではないため、整形しないと差分が実質すべてのUIファイルに広がって見える）。
 - [components.json](apps/web/components.json) の `registries` に `@better-auth-ui` を `https://better-auth-ui.com/r/base-nova/{name}.json` として明示している。スタイル無指定（`/r/{name}.json`）は `radix-nova` にリダイレクトされ、本リポジトリの `base-nova`（Base UI）と食い違ってしまうため。
-- APIルートは `apps/web/app/api/auth/[...all]/route.ts`（`toNextJsHandler`）、クライアントは `apps/web/app/lib/auth-client.ts`（`createAuthClient`）。認証ページは `apps/web/app/auth/[path]/page.tsx` で `viewPaths.auth` に列挙されたpathのみ許可し、それ以外は404にする。
+- APIルートは `apps/web/app/api/auth/[...all]/route.ts`（`toNextJsHandler`）、クライアントは `apps/web/app/features/core/auth/auth-client.ts`（`createAuthClient`）。認証ページは `apps/web/app/auth/[path]/page.tsx` で `viewPaths.auth` に列挙されたpathのみ許可し、それ以外は404にする。
 - アカウント設定ページは `apps/web/app/settings/[path]/page.tsx`（`viewPaths.settings` = `account` / `security` のみ許可）。`<Settings>` は内部で `useAuthenticate()` を呼ぶため、未ログイン時は自動で `/auth/sign-in` にリダイレクトされる（ページ側でのセッションガードは不要）。`basePaths` / `viewPaths` はライブラリ既定値のまま上書きしていない。
 - `auth.ts` の `user.changeEmail` は `enabled: true` + `updateEmailWithoutVerification: true`。この2つが揃っていないと設定画面のメール変更が `400 CHANGE_EMAIL_DISABLED` もしくは `Verification email isn't enabled` で失敗する。メール送信基盤を導入したら `sendChangeEmailConfirmation` に切り替えて `updateEmailWithoutVerification` を外すこと。
-- アバターは `AuthProvider` に `avatar.upload` を渡していないため、リサイズ後の画像がdata URLとして `User.image` に直接保存される。外部ストレージに載せる場合は `avatar={{ upload, delete }}` を渡す（`apps/web/app/features/auth/providers.tsx`）。
-- better-authのPrismaスキーマ更新は手書きせず、CLIで再生成する: `pnpm dlx auth@latest generate --config apps/web/app/lib/auth.ts --output packages/schema/prisma/schema.prisma --adapter prisma --dialect postgresql -y`（ルートから実行。`apps/web/.env.local` の環境変数読み込みが必要なため `set -a && source apps/web/.env.local && set +a` を前置する）。その後 `pnpm --filter @repo/schema exec prisma format` → `prisma migrate dev` → `pnpm --filter @repo/schema generate` の順で反映する。
+- アバターは `AuthProvider` に `avatar.upload` を渡していないため、リサイズ後の画像がdata URLとして `User.image` に直接保存される。外部ストレージに載せる場合は `avatar={{ upload, delete }}` を渡す（`apps/web/app/providers.tsx`）。
+- better-authのPrismaスキーマ更新は手書きせず、CLIで再生成する: `pnpm dlx auth@latest generate --config apps/web/app/features/core/auth/auth.ts --output packages/schema/prisma/schema.prisma --adapter prisma --dialect postgresql -y`（ルートから実行。`apps/web/.env.local` の環境変数読み込みが必要なため `set -a && source apps/web/.env.local && set +a` を前置する）。その後 `pnpm --filter @repo/schema exec prisma format` → `prisma migrate dev` → `pnpm --filter @repo/schema generate` の順で反映する。
 - 環境変数 `BETTER_AUTH_SECRET`（32文字以上） / `BETTER_AUTH_URL` が必須（`apps/web/env.ts`）。
 
 ### UIコンポーネントの追加

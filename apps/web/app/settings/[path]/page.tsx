@@ -1,7 +1,7 @@
 import { viewPaths } from "@better-auth-ui/core";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Settings } from "@/features/auth/settings/settings";
+import { Settings } from "@/features/core/auth/components/settings/settings";
 
 const validSettingsPaths = new Set<string>(Object.values(viewPaths.settings));
 

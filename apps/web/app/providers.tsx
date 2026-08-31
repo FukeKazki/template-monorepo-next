@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentPropsWithoutRef, PropsWithChildren, ReactNode } from "react";
 
-import { AuthProvider } from "@/features/auth/auth-provider";
-import { authClient } from "@/lib/auth-client";
+import { AuthProvider } from "@/features/core/auth/components/auth-provider";
+import { authClient } from "@/features/core/auth/auth-client";
 import { getQueryClient } from "@/lib/query-client";
 import { Toaster } from "@/ui/sonner";
 

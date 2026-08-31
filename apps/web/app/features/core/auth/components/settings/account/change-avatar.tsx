@@ -5,7 +5,7 @@ import { useAuth, useSession, useUpdateUser } from "@better-auth-ui/react";
 import { Trash2, Upload } from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
 import { toast } from "sonner";
-import { UserAvatar } from "@/features/auth/user/user-avatar";
+import { UserAvatar } from "@/features/core/auth/components/user/user-avatar";
 import { Button, buttonVariants } from "@/ui/button";
 import {
   DropdownMenu,
