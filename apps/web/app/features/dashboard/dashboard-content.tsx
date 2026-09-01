@@ -8,8 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 export async function DashboardContent() {
   const session = await getSession();
 
-  // (personal)/layout.tsx のガードで既に弾かれているため到達しないが、
-  // session を非nullに絞り込むために残している。
+  // (personal)/layout.tsx のガードはハードナビゲーション時しか走らない
+  // （クライアント遷移では共有レイアウトが再レンダリングされない）ため、
+  // セッション失効後に他ページから遷移してきた場合はここが唯一のガードになる。
   if (!session) redirect("/auth/sign-in");
 
   return (
