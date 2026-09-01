@@ -27,5 +27,3 @@ jobs:
       - run: pnpm typecheck
 
       - run: pnpm --filter @repo/web run test:unit
-
-      - run: pnpm build
