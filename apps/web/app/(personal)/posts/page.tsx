@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { RequireSession } from "@/features/core/auth/components/require-session";
 import { PostList } from "@/features/post/component/post-list";
 import { Button } from "@/ui/button";
 
@@ -12,7 +13,9 @@ export default function PostsPage() {
         <Button nativeButton={false} render={<Link href="/posts/new">記事を作成</Link>} />
       </div>
       <Suspense fallback={<p>読み込み中...</p>}>
-        <PostList />
+        <RequireSession>
+          <PostList />
+        </RequireSession>
       </Suspense>
     </div>
   );

@@ -8,9 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 export async function DashboardContent() {
   const session = await getSession();
 
-  // (personal)/layout.tsx のガードはハードナビゲーション時しか走らない
-  // （クライアント遷移では共有レイアウトが再レンダリングされない）ため、
-  // セッション失効後に他ページから遷移してきた場合はここが唯一のガードになる。
+  // (personal)/layout.tsx の PersonalGuard は children を包まない（並行して走る）ため、
+  // このコンポーネントの描画を止めてはくれない。proxy.ts もクッキーの有無しか見ない。
+  // よってセッション無効時にユーザー情報を描画しない責務はここが負う。
   if (!session) redirect("/auth/sign-in");
 
   return (

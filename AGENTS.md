@@ -49,6 +49,7 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
     - DBアクセスを行うasync Server Component（`post-list/index.tsx`）と、`"use client"` の表示専用コンポーネント（`post-table.tsx` / `post-columns.tsx`）を分ける。
     - `action/` をimportするのは `index.tsx` だけに留め、フォーム本体は `onSubmit` / `isPending` をpropsで受け取る表示専用コンポーネントにする（`post-form/index.tsx` と `post-form/post-form.tsx`）。分けないとStory・テストが `"use server"` 経由でPrismaを引き込み、jsdom / Storybookで動かせなくなる。
   - `cacheComponents: true`（[next.config.mjs](apps/web/next.config.mjs)）下では、DBアクセスを含むServer Componentの先頭で `await connection()`（`next/server`）を呼んで動的レンダリングに倒し、呼び出し側で `<Suspense>` に包むこと。これを怠るとDB接続の無い環境（CIなど）での `next build` が失敗する。
+  - Partial Prerendering（`cacheComponents: true`）では `<Suspense>` の fallback が静的シェルに焼き込まれ、中身が動的ホールになる。**layoutのガードで `children` を包むとルート配下が丸ごとホールに入り、ページ側の静的JSXがシェルに残らなくなる**。認証ガードは `children` を包まない兄弟として置き（`app/(personal)/layout.tsx` の `PersonalGuard`）、保護対象のデータを読む側が `<Suspense>` の内側で `RequireSession` を被る（`app/(personal)/posts/page.tsx`）。
 - `app/features/core/<feature名>/` — 認証などアプリ基盤の機能（業務ドメインではないもの）はここに置く。業務機能は `app/features/` 直下のまま。基盤featureは「UIコンポーネントを `components/` サブディレクトリに、設定・ロジック・フックをfeature直下に」置いて分ける（`app/features/core/auth/` 参照）。
 - `app/providers.tsx` — アプリ全体のProviderツリー（`QueryClientProvider` + `AuthProvider` + `Toaster`）。`app/layout.tsx` から使う。認証専用ではないため features の外に置く。
 - `app/lib/safe-action.ts` — next-safe-action のクライアント。`actionClient`（基底。`handleServerError` で `ActionError` 以外のメッセージを潰す）と、そこから middleware で派生した `authActionClient`（セッション必須。`ctx.userId` を提供）を export する。feature の `action/` はこれを使う。
@@ -70,6 +71,11 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 
 ### 認証
 
+- 認証ガードは3層に分かれている。上ほど安く、下ほど確実。
+  - [proxy.ts](apps/web/proxy.ts) — セッションクッキーの**有無だけ**を `getSessionCookie`（`better-auth/cookies`）で見る楽観的な足切り。DBアクセスもauthインスタンスも持ち込まない（edgeで動かすため）。`matcher` に保護ルートを列挙する。
+  - `app/(personal)/layout.tsx` の `PersonalGuard` — 実際にセッションを検証して `redirect` し、`dehydrate` でclientの `useSession` にキャッシュを渡す。`children` は包まない（PPRの静的シェルを潰さないため）。
+  - `RequireSession`（`app/features/core/auth/components/require-session.tsx`）— 保護対象のデータを読む動的ホールが自分で被るガード。`PersonalGuard` が `children` を止めない以上、DBを引く側の責務になる。
+  - この構成では、セッション無効時に静的シェルだけは配信されてからリダイレクトが走る（`<meta http-equiv="refresh">` による遷移）。シェルに機密情報を置かないこと。
 - 認証関連のファイルは `apps/web/app/features/core/auth/` に集約している（UIは `components/` 配下、サーバー設定・クライアント・フックはfeature直下）。App Routerの `page.tsx` / `route.ts` は features の外（`app/auth/[path]/`, `app/settings/[path]/`, `app/api/auth/[...all]/`）に置く。
 - サーバー側は [better-auth](https://better-auth.com/)（`apps/web/app/features/core/auth/auth.ts`）、UIは [Better Auth UI](https://better-auth-ui.com/) の shadcn レジストリ配布（`base-nova` スタイル）を使用。メール + パスワード認証のみ（`emailAndPassword.enabled: true`）、OAuthは未導入。
 - `apps/web/app/features/core/auth/components/` は shadcn CLI が生成したコピー。手で編集してよい。生成コマンドは2種類:
