@@ -33,15 +33,25 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 - [Next.js](https://nextjs.org/) の App Router（`app/` ディレクトリ）構成。`src/` は存在せず、ルーティング・コンポーネント・ユーティリティはすべて `app/` 配下に置く。
 - `app/layout.tsx` / `app/page.tsx` — ルートレイアウトとトップページ。ルーティングはNext.jsのファイルベース規約（`app/**/page.tsx`）に従う。`typedRoutes: true`（[next.config.mjs](apps/web/next.config.mjs)）により型安全なルートリンクが有効。
 - `app/ui/` — shadcn/ui 由来の再利用可能UIプリミティブ（例: `ui/button.tsx`）。shadcn CLIで追加されるコンポーネントの置き場所（[components.json](apps/web/components.json) の `aliases.ui` 参照）。内部は [Base UI](https://base-ui.com/)（`@base-ui/react`）をプリミティブとして利用。
-- `app/features/<feature名>/` — feature単位のディレクトリ規約。feature内を `repo/` → `usecase/` → `component/` の3層に分け、依存はこの一方向に流す（参照実装は `app/features/post/`）。
-  - `repo/` — Prisma（`@repo/schema`）にアクセスする関数と、その取得結果の型を置く（`repo/find-all.ts`）。ファイル名は永続化操作を表す動詞（`find-all` / `find-by-id` など）。
-  - `usecase/` — repoを組み合わせるアプリケーションロジック（`usecase/get-post-list.ts`）。`app/features/core/auth/usecase/get-session.ts` と同じ位置づけで、componentからrepoを直接呼ばないための境界。
-  - `component/` — 表示コンポーネント、Story（`*.stories.tsx`）、テスト（`*.spec.tsx`）を同居させる。componentがrepoを参照するのは型のみ（`import type`）に留める。
+- `app/features/<feature名>/` — feature単位のディレクトリ規約。読み取りと書き込みでモデルを分ける（CQRS）（参照実装は `app/features/post/`）。
+  - **読み取り**: `query/` → `read-model/` → `component/`。entityを経由しない。
+  - **書き込み**: `action/`（Server Action） → `write/` → `write/repo/` → `write/domain/entity/`。ドメインロジックは `write/` 配下に閉じる。
+  - `write/domain/entity/` — 書き込み側のモデルをvalibotで定義する（`write/domain/entity/post.ts` の `PostSchema` / `NewPostSchema` / `newPost`）。書き込み時に守るべき不変条件だけを表現し、表示都合のフィールド（作者名など）は持たない。組み立て関数は純粋なのでDB無しでテストできる（`write/domain/entity/post.spec.ts`）。
+  - `write/` — 更新系のコマンドを1操作1ファイルで置く（`write/create-post.ts`）。entityを組み立てて不変条件を検証し、永続化は `write/repo/` に委ねる。認可はここでは行わず、`authorId` などは呼び出し側（Server Actionなど）がセッションから解決して渡す。ファイル名は操作を表す動詞（`create-post` / `publish-post` など）。
+  - `write/repo/` — 書き込み側でPrisma（`@repo/schema`）にアクセスする層。entityを受け取って永続化する（`write/repo/create.ts`）。ファイル名・関数名は永続化操作を表す動詞（`create` / `update` / `find-by-id` など）。
+  - `action/` — [next-safe-action](https://next-safe-action.dev/) によるServer Action（`"use server"`）を1操作1ファイルで置く（`action/create-post.ts` の `createPostAction`）。`@/lib/safe-action` の `authActionClient` でセッションを解決し、`ctx.userId` を `write/` のコマンドへ渡す。認可・`revalidatePath` / `redirect` はここで行う。
+    - `"use server"` のファイルはasync関数しかexportできないため、クライアント（RHFのresolver）と共有する入力スキーマは `action/<操作>-schema.ts` に切り出す（`action/create-post-schema.ts` の `CreatePostInputSchema`）。
+    - 入力スキーマはentityの `NewPostSchema` を使い回さず、フォームの都合（セッション由来の `authorId` を持たない、空文字を許して `null` へ畳むなど）で別に定義する。
+  - `read-model/` — 画面が必要とする形（read model）をvalibotで定義し、組み立て関数を置く（`read-model/post-list-item.ts` の `PostListItemSchema` / `toPostListItem`）。entityの構造には引きずられず、ネストは表示に必要な値へ畳み、使わないフィールドは持たない。
+  - `query/` — 参照系。Prisma（`@repo/schema`）を直接呼び、必要な列だけ `select` してread-modelに詰めて返す（`query/get-post-list.ts`）。**読み取りでentityを経由しない**のは、entityの形（必須リレーションなど）が取得内容を縛るのを避けるため。read modelは画面の数だけ作ってよい。ファイル名は画面の要求を表す名前（`get-post-list` / `get-post-detail` など）。
+  - `component/` — 表示コンポーネント、Story（`*.stories.tsx`）、テスト（`*.spec.tsx`）を同居させる。componentが参照するのはread-modelの型のみ（`import type`）に留め、entityは参照しない。
     - 外部（`app/**/page.tsx` など）から使うコンポーネントは `component/<名前>/index.tsx` として1ディレクトリにまとめ、そこからしか参照されない子コンポーネント・Story・テストは同じディレクトリ内に並べる（`component/post-list/index.tsx` と `component/post-list/post-table.tsx` / `post-columns.tsx` / `post-table.stories.tsx` / `post-table.spec.tsx`）。import側は `@/features/post/component/post-list` のようにディレクトリを指す。
     - DBアクセスを行うasync Server Component（`post-list/index.tsx`）と、`"use client"` の表示専用コンポーネント（`post-table.tsx` / `post-columns.tsx`）を分ける。
+    - `action/` をimportするのは `index.tsx` だけに留め、フォーム本体は `onSubmit` / `isPending` をpropsで受け取る表示専用コンポーネントにする（`post-form/index.tsx` と `post-form/post-form.tsx`）。分けないとStory・テストが `"use server"` 経由でPrismaを引き込み、jsdom / Storybookで動かせなくなる。
   - `cacheComponents: true`（[next.config.mjs](apps/web/next.config.mjs)）下では、DBアクセスを含むServer Componentの先頭で `await connection()`（`next/server`）を呼んで動的レンダリングに倒し、呼び出し側で `<Suspense>` に包むこと。これを怠るとDB接続の無い環境（CIなど）での `next build` が失敗する。
 - `app/features/core/<feature名>/` — 認証などアプリ基盤の機能（業務ドメインではないもの）はここに置く。業務機能は `app/features/` 直下のまま。基盤featureは「UIコンポーネントを `components/` サブディレクトリに、設定・ロジック・フックをfeature直下に」置いて分ける（`app/features/core/auth/` 参照）。
 - `app/providers.tsx` — アプリ全体のProviderツリー（`QueryClientProvider` + `AuthProvider` + `Toaster`）。`app/layout.tsx` から使う。認証専用ではないため features の外に置く。
+- `app/lib/safe-action.ts` — next-safe-action のクライアント。`actionClient`（基底。`handleServerError` で `ActionError` 以外のメッセージを潰す）と、そこから middleware で派生した `authActionClient`（セッション必須。`ctx.userId` を提供）を export する。feature の `action/` はこれを使う。
 - `app/lib/utils.ts` — `cn()`（`clsx` + `tailwind-merge`）などの共通ユーティリティ。
 - `app/globals.css` — Tailwind CSS v4のエントリーポイントとCSS変数ベースのテーマ定義（`app/layout.tsx` からimport）。
 - `app/test/setup.ts` — Vitestの `unit` プロジェクト向けグローバルセットアップ（Testing Libraryの `cleanup`）。
@@ -79,6 +89,13 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 ### UIコンポーネントの追加
 
 [components.json](apps/web/components.json) の設定により、shadcn CLI（`shadcn` パッケージ）経由でコンポーネントを追加する運用。style は `base-nova`（Base UIベース）、baseColorは `neutral`、アイコンは `lucide-react`。CSS変数ベースのテーマを `app/globals.css` に定義。テーブルはshadcn/uiのDataTableパターンで `@tanstack/react-table`（v8系）を利用する（`app/ui/data-table.tsx` 参照）。
+
+### フォーム
+
+- [react-hook-form](https://react-hook-form.com/) + `@hookform/resolvers/valibot` の `valibotResolver` を使い、スキーマは feature の `action/<操作>-schema.ts` に置いたものをサーバー（`inputSchema`）と共有する。
+- shadcn の `form.tsx`（`Form` / `FormField`）は導入しない。現行のshadcnが推奨する `app/ui/field.tsx` の `Field` / `FieldLabel` / `FieldError` / `FieldGroup` と `Controller` を組み合わせる（`FieldError` は `errors={[fieldState.error]}` でRHFのエラーをそのまま受け取れる）。参照実装は `app/features/post/component/post-form/post-form.tsx`。
+- 送信は `useAction`（`next-safe-action/hooks`）の `executeAsync` を `form.handleSubmit` に渡す。サーバー側の失敗は `onError` で `toast.error(error.serverError)`（sonner）に流す。action 内の `redirect()` は `useAction` が正しく扱う（status が `hasNavigated` になる）。
+- `app/ui/spinner.tsx` は `role="status"` + `aria-label="Loading"` を持つため、送信中のボタンのアクセシブル名は「Loading 作成する」のようになる。テストで `getByRole("button", { name })` を使うときは正規表現で照合する。
 
 ### ビルド構成
 

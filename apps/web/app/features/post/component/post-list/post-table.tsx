@@ -2,11 +2,11 @@
 
 import { DataTable } from "@/ui/data-table";
 
-import type { Post } from "../../domain/entity/post";
+import type { PostListItem } from "../../read-model/post-list-item";
 import { postColumns } from "./post-columns";
 
 type PostTableProps = {
-  posts: Post[];
+  posts: PostListItem[];
 };
 
 export function PostTable({ posts }: PostTableProps) {

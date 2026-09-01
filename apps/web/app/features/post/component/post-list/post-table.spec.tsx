@@ -1,19 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { Post } from "../../domain/entity/post";
+import type { PostListItem } from "../../read-model/post-list-item";
 import { PostTable } from "./post-table";
 
-const dummyPosts: Post[] = [
+const dummyPosts: PostListItem[] = [
   {
     id: "1",
     title: "テスト記事タイトル",
     content: "テスト本文",
     published: true,
+    authorName: "テスト太郎",
     createdAt: new Date("2026-01-10"),
-    updatedAt: new Date("2026-01-10"),
-    authorId: "user-1",
-    author: { id: "user-1", name: "テスト太郎" },
   },
 ];
 

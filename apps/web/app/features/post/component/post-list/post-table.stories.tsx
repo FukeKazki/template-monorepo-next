@@ -1,28 +1,24 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import type { Post } from "../../domain/entity/post";
+import type { PostListItem } from "../../read-model/post-list-item";
 import { PostTable } from "./post-table";
 
-const dummyPosts: Post[] = [
+const dummyPosts: PostListItem[] = [
   {
     id: "1",
     title: "Prisma + Next.jsで縦の1本を通す",
     content: "packages/schemaのモデル定義からapp/featuresでの表示までの雛形サンプルです。",
     published: true,
+    authorName: "サンプル太郎",
     createdAt: new Date("2026-01-10"),
-    updatedAt: new Date("2026-01-10"),
-    authorId: "user-1",
-    author: { id: "user-1", name: "サンプル太郎" },
   },
   {
     id: "2",
     title: "下書き中の記事",
     content: null,
     published: false,
+    authorName: "サンプル花子",
     createdAt: new Date("2026-01-15"),
-    updatedAt: new Date("2026-01-15"),
-    authorId: "user-2",
-    author: { id: "user-2", name: "サンプル花子" },
   },
 ];
 

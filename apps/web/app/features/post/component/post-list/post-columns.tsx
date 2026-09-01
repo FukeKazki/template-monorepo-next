@@ -2,9 +2,9 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 
-import type { Post } from "../../domain/entity/post";
+import type { PostListItem } from "../../read-model/post-list-item";
 
-export const postColumns: ColumnDef<Post>[] = [
+export const postColumns: ColumnDef<PostListItem>[] = [
   {
     accessorKey: "title",
     header: "タイトル",
@@ -15,7 +15,7 @@ export const postColumns: ColumnDef<Post>[] = [
     cell: ({ row }) => row.original.content ?? "-",
   },
   {
-    accessorKey: "author.name",
+    accessorKey: "authorName",
     header: "作者",
   },
   {

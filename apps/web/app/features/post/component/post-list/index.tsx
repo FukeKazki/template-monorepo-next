@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import { getPostList } from "../../usecase/get-post-list";
+import { getPostList } from "../../query/get-post-list";
 import { PostTable } from "./post-table";
 
 export async function PostList() {
