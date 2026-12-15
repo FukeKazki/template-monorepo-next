@@ -41,10 +41,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "^10.6.10",
-    "@storybook/addon-docs": "^10.6.10",
-    "@storybook/addon-vitest": "^10.6.10",
-    "@storybook/nextjs-vite": "^10.6.10",
+    "@storybook/addon-a11y": "^11.0.5",
+    "@storybook/addon-docs": "^11.0.5",
+    "@storybook/addon-vitest": "^11.0.5",
+    "@storybook/nextjs-vite": "^11.0.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "19.3.3",
@@ -56,7 +56,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "jsdom": "^31.3.0",
     "playwright": "^1.66.0",
-    "storybook": "^10.6.10",
+    "storybook": "^11.0.5",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9.3",
     "vite": "^8.4.2",
