@@ -12,3 +12,10 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@fukke0906/definefn@0.1.0"
   - lucide-react@1.37.0
+# 推移的依存の脆弱性対応。親が完全一致でピン留めしているため override で引き上げる。
+# 親パッケージの更新で解消したら削除する。
+overrides:
+  # prisma -> @prisma/config が effect@3.20.0 をピン留め（GHSA-7589-6fvf-x4pw）
+  effect@<3.22.1: ^3.22.1
+  # oxfmt が tinypool@2.1.0 をピン留め（GHSA-85c8-ppgw-ccpr / GHSA-5gmw-xhrv-c9v3）
+  tinypool@<2.1.2: ^2.1.2

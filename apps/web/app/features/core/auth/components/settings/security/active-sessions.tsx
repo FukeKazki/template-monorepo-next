@@ -1,6 +1,6 @@
 "use client";
 
-import { isSessionNotFreshError } from "@better-auth-ui/core";
+import { isReauthenticationRequiredError } from "@better-auth-ui/core";
 import { useAuth, useListSessions, useSession } from "@better-auth-ui/react";
 import { Fragment } from "react";
 import { Card, CardContent } from "@/ui/card";
@@ -8,7 +8,7 @@ import { Item, ItemContent, ItemGroup, ItemMedia, ItemSeparator } from "@/ui/ite
 import { Skeleton } from "@/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ActiveSession } from "./active-session";
-import { FreshSessionPrompt } from "./fresh-session-prompt";
+import { ReauthenticationAction } from "./reauthentication-action";
 import { SessionActions } from "./session-actions";
 
 export type ActiveSessionsProps = {
@@ -27,8 +27,7 @@ export function ActiveSessions({ className }: ActiveSessionsProps) {
   const { authClient, localization } = useAuth();
   const { data: session } = useSession(authClient);
 
-  const sessionsQuery = useListSessions(authClient);
-  const { data: sessions, error, isPending } = sessionsQuery;
+  const { data: sessions, error, isPending } = useListSessions(authClient);
 
   const activeSessions = [...(sessions ?? [])].sort((activeSession) =>
     activeSession.id === session?.session.id ? -1 : 1,
@@ -40,8 +39,8 @@ export function ActiveSessions({ className }: ActiveSessionsProps) {
 
       <Card className={cn("gap-0 p-0", className)}>
         <CardContent className="p-0">
-          {isSessionNotFreshError(error) ? (
-            <FreshSessionPrompt onFresh={() => sessionsQuery.refetch()} />
+          {isReauthenticationRequiredError(error) ? (
+            <ReauthenticationAction />
           ) : isPending ? (
             <SessionRowSkeleton />
           ) : (
