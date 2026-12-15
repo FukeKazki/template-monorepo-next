@@ -4,7 +4,7 @@ import {
   type AuthSocialProvider,
   getProviderId,
   getProviderName,
-  isSessionNotFreshError,
+  isReauthenticationRequiredError,
 } from "@better-auth-ui/core";
 import {
   renderProviderIcon,
@@ -23,7 +23,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle }
 import { Skeleton } from "@/ui/skeleton";
 import { Spinner } from "@/ui/spinner";
 import { cn } from "@/lib/utils";
-import { FreshSessionPrompt } from "./fresh-session-prompt";
+import { ReauthenticationAction } from "./reauthentication-action";
 
 export type LinkedAccountProps = {
   account?: Account;
@@ -66,7 +66,7 @@ export function LinkedAccount({ account, canUnlink = true, provider }: LinkedAcc
     accountInfo?.user?.name ||
     account?.accountId;
 
-  const needsFreshSession = isSessionNotFreshError(unlinkAccount.error);
+  const needsReauthentication = isReauthenticationRequiredError(unlinkAccount.error);
 
   return (
     <>
@@ -123,7 +123,7 @@ export function LinkedAccount({ account, canUnlink = true, provider }: LinkedAcc
       </Item>
       {account && (
         <Dialog
-          open={needsFreshSession}
+          open={needsReauthentication}
           onOpenChange={(nextOpen) => {
             if (!nextOpen) unlinkAccount.reset();
           }}
@@ -131,10 +131,10 @@ export function LinkedAccount({ account, canUnlink = true, provider }: LinkedAcc
           <DialogContent>
             <DialogHeader>
               <DialogTitle className="sr-only">
-                {localization.settings.freshSessionTitle}
+                {localization.settings.reauthenticationTitle}
               </DialogTitle>
             </DialogHeader>
-            <FreshSessionPrompt onFresh={() => unlinkAccount.mutate({ accountId: account.id })} />
+            <ReauthenticationAction showTitle={false} />
           </DialogContent>
         </Dialog>
       )}
