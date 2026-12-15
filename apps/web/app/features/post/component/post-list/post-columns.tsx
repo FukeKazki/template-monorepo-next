@@ -1,10 +1,10 @@
 "use client";
 
-import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableColumnDef } from "@/ui/data-table";
 
 import type { PostListItem } from "../../read-model/post-list-item";
 
-export const postColumns: ColumnDef<PostListItem>[] = [
+export const postColumns: DataTableColumnDef<PostListItem>[] = [
   {
     accessorKey: "title",
     header: "タイトル",

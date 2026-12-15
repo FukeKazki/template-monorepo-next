@@ -1,19 +1,19 @@
-import { type ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { type ColumnDef, type RowData, tableFeatures, useTable } from "@tanstack/react-table";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/ui/table";
 
-type DataTableProps<TData, TValue> = {
-  columns: ColumnDef<TData, TValue>[];
+// 表示のみなのでコア機能だけを有効にする。ソートやページングが必要になったら feature を足す。
+export const dataTableFeatures = tableFeatures({});
+
+export type DataTableColumnDef<TData extends RowData> = ColumnDef<typeof dataTableFeatures, TData>;
+
+type DataTableProps<TData extends RowData> = {
+  columns: DataTableColumnDef<TData>[];
   data: TData[];
 };
 
-export function DataTable<TData, TValue>({ columns, data }: DataTableProps<TData, TValue>) {
-  // oxlint-disable-next-line react/incompatible-library -- @tanstack/react-table の useReactTable は React Compiler非対応だが、v8系の標準APIとして利用する
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
+export function DataTable<TData extends RowData>({ columns, data }: DataTableProps<TData>) {
+  const table = useTable({ features: dataTableFeatures, columns, data });
 
   return (
     <Table>
@@ -22,9 +22,7 @@ export function DataTable<TData, TValue>({ columns, data }: DataTableProps<TData
           <TableRow key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
               <TableHead key={header.id}>
-                {header.isPlaceholder
-                  ? null
-                  : flexRender(header.column.columnDef.header, header.getContext())}
+                {header.isPlaceholder ? null : <table.FlexRender header={header} />}
               </TableHead>
             ))}
           </TableRow>
@@ -33,10 +31,10 @@ export function DataTable<TData, TValue>({ columns, data }: DataTableProps<TData
       <TableBody>
         {table.getRowModel().rows.length ? (
           table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-              {row.getVisibleCells().map((cell) => (
+            <TableRow key={row.id}>
+              {row.getAllCells().map((cell) => (
                 <TableCell key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  <table.FlexRender cell={cell} />
                 </TableCell>
               ))}
             </TableRow>

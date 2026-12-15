@@ -94,7 +94,7 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 
 ### UIコンポーネントの追加
 
-[components.json](apps/web/components.json) の設定により、shadcn CLI（`shadcn` パッケージ）経由でコンポーネントを追加する運用。style は `base-nova`（Base UIベース）、baseColorは `neutral`、アイコンは `lucide-react`。CSS変数ベースのテーマを `app/globals.css` に定義。テーブルはshadcn/uiのDataTableパターンで `@tanstack/react-table`（v8系）を利用する（`app/ui/data-table.tsx` 参照）。
+[components.json](apps/web/components.json) の設定により、shadcn CLI（`shadcn` パッケージ）経由でコンポーネントを追加する運用。style は `base-nova`（Base UIベース）、baseColorは `neutral`、アイコンは `lucide-react`。CSS変数ベースのテーマを `app/globals.css` に定義。テーブルはshadcn/uiのDataTableパターンで `@tanstack/react-table`（v9系。`useTable` + `tableFeatures`）を利用する（`app/ui/data-table.tsx` 参照）。
 
 ### フォーム
 
