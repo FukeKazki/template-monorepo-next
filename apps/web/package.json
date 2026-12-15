@@ -16,7 +16,7 @@
     "@base-ui/react": "^1.9.0",
     "@better-auth-ui/core": "^1.7.35",
     "@better-auth-ui/react": "^1.7.35",
-    "@hookform/resolvers": "^5.9.1",
+    "@hookform/resolvers": "^7.0.16",
     "@repo/schema": "workspace:*",
     "@t3-oss/env-nextjs": "^0.13.11",
     "@tailwindcss/postcss": "^4.3.5",
