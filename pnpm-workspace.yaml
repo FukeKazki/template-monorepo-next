@@ -17,3 +17,6 @@ minimumReleaseAgeExclude:
 overrides:
   # prisma -> @prisma/config が effect@3.20.0 をピン留め（GHSA-7589-6fvf-x4pw）
   effect@<3.22.1: ^3.22.1
+  # storybook -> @joshwooding/vite-plugin-react-docgen-typescript@0.7.0 が glob@^13 を要求
+  # （GHSA-c6wh-w8c3-cv3g / GHSA-c859-jr93-m5j4 ほか。glob 経由で minimatch も解消）。使用APIは globSync のみ
+  glob@<14.0.6: ^14.0.6
