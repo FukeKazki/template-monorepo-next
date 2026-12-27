@@ -21,6 +21,9 @@ pnpm format:check          # oxfmt のフォーマットチェック（CI相当�
 - unitテストのみ実行（CIと同等）: `pnpm --filter @repo/web run test:unit`
 - Storybookの起動: `pnpm --filter @repo/web storybook`（ポート6006）
 - Storybookのビルド: `pnpm --filter @repo/web build-storybook`
+- Storybook CLI（`npx storybook tools ...` / `npx storybook skills ...`）は必ず `apps/web` で実行する。ルートには `storybook` が無く、npx がリポジトリと異なる最新版を取得してしまうため。
+- Storybookのテストでは `@storybook/addon-a11y` のアクセシビリティ検査も走り、違反があると失敗する（`apps/web/.storybook/preview.tsx` の `a11y.test: "error"`）。
+- Storybook の Agent Skills（`.agents/skills/` と `.claude/skills/` の同名コピー、`skills-lock.json`）と本ファイル末尾のマーカー内は Storybook が管理するため手で編集しない。更新は `apps/web` で `npx storybook@latest upgrade` を実行する。
 
 CI（[ci.yml](.github/workflows/ci.yml)）は `lint` → `format:check` → `typecheck` → `test:unit`（`@repo/web` のみ、Storybookのplay関数テストは含まない） → `build` の順で実行される。変更後はこの順でローカル確認するとCI通過の見込みが立てやすい。
 
@@ -113,3 +116,21 @@ pnpm workspaces によるモノレポ。ワークスペース対象は `apps/*` 
 ### Lint/Format
 
 [oxlint](https://oxc.rs/) と [oxfmt](https://oxc.rs/) を使用（ESLint/Prettier/Biomeではない）。設定は [.oxlintrc.json](.oxlintrc.json)（`react`, `react-perf` プラグイン、`correctness`カテゴリをerror化）と [.oxfmtrc.json](.oxfmtrc.json)。
+
+<!-- BEGIN:storybook-skills -->
+<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
+
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+
+1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
+3. To test stories in the CLI run:
+   ```sh
+   npx storybook tools test run [files...]   # every story, or these story files
+   npx storybook tools test run --changed    # the stories your changes affect
+   ```
+4. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+<!-- END:storybook-skills -->
